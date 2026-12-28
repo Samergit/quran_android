@@ -1,0 +1,1380 @@
+From 2111f62ef95cf7585327fb194a6a42683070f87e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 19:38:17 +0300
+Subject: [PATCH] Search the tafsir in the ayah panel
+
+A tafsir can have pages of text for one ayah, with no way to find a word
+in it. A search button beside the translations picker now opens a field in
+the panel. It highlights the matches in the text that is showing, says how
+many there are, and moves between them.
+
+It matches text the way the notes search does, so a query without vowel
+marks finds vowelled text. The search stays open when moving to another
+ayah, and closes with the panel.
+
+The search of the Quran still leaves tafsirs out.
+
+The Arabic was written by a machine like the other languages, and all of
+them need a native speaker's check.
+---
+ .../ui/fragment/AyahTranslationFragment.kt    |  28 +++-
+ .../view/InlineTranslationView.kt             |  69 ++++++++++
+ app/src/main/res/values-night/colors.xml      |   3 +
+ app/src/main/res/values/colors.xml            |   2 +
+ .../view/InlineTranslationViewTest.kt         |  76 +++++++++++
+ .../inline/InlineTranslationContent.kt        |  26 +++-
+ .../inline/InlineTranslationSearch.kt         |  54 ++++++++
+ .../inline/InlineTranslationSearchBar.kt      | 120 ++++++++++++++++++
+ .../src/main/res/values-ar/strings.xml        |   7 +
+ .../src/main/res/values-az/strings.xml        |   7 +
+ .../src/main/res/values-bg/strings.xml        |   7 +
+ .../src/main/res/values-bn/strings.xml        |   7 +
+ .../src/main/res/values-bs/strings.xml        |   7 +
+ .../src/main/res/values-cs/strings.xml        |   7 +
+ .../src/main/res/values-da/strings.xml        |   7 +
+ .../src/main/res/values-de/strings.xml        |   7 +
+ .../src/main/res/values-el/strings.xml        |   7 +
+ .../src/main/res/values-es/strings.xml        |   7 +
+ .../src/main/res/values-et/strings.xml        |   7 +
+ .../src/main/res/values-fa/strings.xml        |   7 +
+ .../src/main/res/values-fi/strings.xml        |   7 +
+ .../src/main/res/values-fr/strings.xml        |   7 +
+ .../src/main/res/values-hi/strings.xml        |   7 +
+ .../src/main/res/values-hr/strings.xml        |   7 +
+ .../src/main/res/values-hu/strings.xml        |   7 +
+ .../src/main/res/values-in/strings.xml        |   7 +
+ .../src/main/res/values-it/strings.xml        |   7 +
+ .../src/main/res/values-ja/strings.xml        |   7 +
+ .../src/main/res/values-kk/strings.xml        |   7 +
+ .../src/main/res/values-ko/strings.xml        |   7 +
+ .../src/main/res/values-ku/strings.xml        |   7 +
+ .../src/main/res/values-lt/strings.xml        |   7 +
+ .../src/main/res/values-lv/strings.xml        |   7 +
+ .../src/main/res/values-ms/strings.xml        |   7 +
+ .../src/main/res/values-nl/strings.xml        |   7 +
+ .../src/main/res/values-pl/strings.xml        |   7 +
+ .../src/main/res/values-ps/strings.xml        |   7 +
+ .../src/main/res/values-pt/strings.xml        |   7 +
+ .../src/main/res/values-ro/strings.xml        |   7 +
+ .../src/main/res/values-ru/strings.xml        |   7 +
+ .../src/main/res/values-sk/strings.xml        |   7 +
+ .../src/main/res/values-sl/strings.xml        |   7 +
+ .../src/main/res/values-sq/strings.xml        |   7 +
+ .../src/main/res/values-sr/strings.xml        |   7 +
+ .../src/main/res/values-sv/strings.xml        |   7 +
+ .../src/main/res/values-th/strings.xml        |   7 +
+ .../src/main/res/values-tr/strings.xml        |   7 +
+ .../src/main/res/values-ug/strings.xml        |   7 +
+ .../src/main/res/values-uk/strings.xml        |   7 +
+ .../src/main/res/values-ur/strings.xml        |   7 +
+ .../src/main/res/values-uz/strings.xml        |   7 +
+ .../src/main/res/values-vi/strings.xml        |   7 +
+ .../src/main/res/values-zh/strings.xml        |   7 +
+ .../src/main/res/values/strings.xml           |   6 +-
+ .../inline/InlineTranslationContentTest.kt    |  43 +++++++
+ 55 files changed, 736 insertions(+), 6 deletions(-)
+ create mode 100644 feature/translation/src/main/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationSearch.kt
+ create mode 100644 feature/translation/src/main/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationSearchBar.kt
+ create mode 100644 feature/translation/src/main/res/values-ar/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-az/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-bg/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-bn/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-bs/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-cs/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-da/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-de/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-el/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-es/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-et/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-fa/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-fi/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-fr/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-hi/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-hr/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-hu/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-in/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-it/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-ja/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-kk/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-ko/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-ku/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-lt/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-lv/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-ms/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-nl/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-pl/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-ps/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-pt/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-ro/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-ru/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-sk/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-sl/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-sq/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-sr/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-sv/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-th/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-tr/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-ug/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-uk/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-ur/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-uz/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-vi/strings.xml
+ create mode 100644 feature/translation/src/main/res/values-zh/strings.xml
+
+diff --git a/app/src/main/java/com/quran/labs/androidquran/ui/fragment/AyahTranslationFragment.kt b/app/src/main/java/com/quran/labs/androidquran/ui/fragment/AyahTranslationFragment.kt
+index 63c7c29..31efdd3 100644
+--- a/app/src/main/java/com/quran/labs/androidquran/ui/fragment/AyahTranslationFragment.kt
++++ b/app/src/main/java/com/quran/labs/androidquran/ui/fragment/AyahTranslationFragment.kt
+@@ -6,7 +6,12 @@ import android.view.LayoutInflater
+ import android.view.View
+ import android.view.ViewGroup
+ import androidx.compose.foundation.layout.fillMaxSize
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.key
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.remember
++import androidx.compose.runtime.snapshotFlow
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.platform.ComposeView
+ import androidx.compose.ui.platform.ViewCompositionStrategy
+@@ -22,7 +27,9 @@ import com.quran.labs.androidquran.ui.PagerActivity
+ import com.quran.labs.androidquran.ui.helpers.SlidingPagerAdapter
+ import com.quran.labs.androidquran.view.InlineTranslationView
+ import com.quran.mobile.di.AyahActionFragmentProvider
++import com.quran.mobile.feature.translation.inline.InlineTranslationBody
+ import com.quran.mobile.feature.translation.inline.InlineTranslationContent
++import com.quran.mobile.feature.translation.inline.InlineTranslationSearch
+ import dev.zacsweers.metro.Inject
+ import kotlinx.coroutines.flow.MutableStateFlow
+ import kotlin.math.abs
+@@ -32,6 +39,7 @@ class AyahTranslationFragment : AyahActionFragment() {
+   @Inject lateinit var presenterFactory: InlineTranslationPresenterFactory
+ 
+   private val verseRange = MutableStateFlow<VerseRange?>(null)
++  private val search = InlineTranslationSearch()
+ 
+   object Provider : AyahActionFragmentProvider {
+     override val order = SlidingPagerAdapter.TRANSLATION_PAGE
+@@ -56,9 +64,11 @@ class AyahTranslationFragment : AyahActionFragment() {
+             state = state,
+             onNextAyah = { readingEventPresenter.selectNextAyah(fallback = end) },
+             onPreviousAyah = { readingEventPresenter.selectPreviousAyah(fallback = end) },
+-            onManageTranslations = { (activity as? PagerActivity)?.startTranslationManager() }
++            onManageTranslations = { (activity as? PagerActivity)?.startTranslationManager() },
++            search = search
+           ) { verses ->
+             key(verses.range) {
++              val view = remember { mutableStateOf<InlineTranslationView?>(null) }
+               AndroidView(
+                 factory = { context ->
+                   InlineTranslationView(context).apply {
+@@ -67,6 +77,7 @@ class AyahTranslationFragment : AyahActionFragment() {
+                     if (saved?.first == verses.range) {
+                       doOnLayout { scrollTo(0, saved.second) }
+                     }
++                    view.value = this
+                   }
+                 },
+                 modifier = Modifier.fillMaxSize(),
+@@ -80,6 +91,7 @@ class AyahTranslationFragment : AyahActionFragment() {
+                   )
+                 }
+               )
++              view.value?.let { SearchVerses(it, verses) }
+             }
+           }
+         }
+@@ -87,6 +99,20 @@ class AyahTranslationFragment : AyahActionFragment() {
+     }
+   }
+ 
++  @Composable
++  private fun SearchVerses(view: InlineTranslationView, verses: InlineTranslationBody.Verses) {
++    val query = search.query
++    // new verses replace the text along with its highlights
++    LaunchedEffect(view, verses, query) {
++      search.onMatchesFound(view.search(query))
++      snapshotFlow { search.selectedIndex }.collect { view.selectMatch(it) }
++    }
++  }
++
++  override fun onToggleDetailsPanel(isVisible: Boolean) {
++    if (!isVisible) search.close()
++  }
++
+   override fun refreshView() {
+     val start = start
+     val end = end
+diff --git a/app/src/main/java/com/quran/labs/androidquran/view/InlineTranslationView.kt b/app/src/main/java/com/quran/labs/androidquran/view/InlineTranslationView.kt
+index b844b43..a8e52f2 100644
+--- a/app/src/main/java/com/quran/labs/androidquran/view/InlineTranslationView.kt
++++ b/app/src/main/java/com/quran/labs/androidquran/view/InlineTranslationView.kt
+@@ -2,9 +2,11 @@ package com.quran.labs.androidquran.view
+ 
+ import android.content.Context
+ import android.graphics.Typeface
++import android.text.Spannable
+ import android.text.SpannableString
+ import android.text.SpannableStringBuilder
+ import android.text.Spanned
++import android.text.style.BackgroundColorSpan
+ import android.text.style.ForegroundColorSpan
+ import android.text.style.RelativeSizeSpan
+ import android.text.style.StyleSpan
+@@ -15,6 +17,9 @@ import android.widget.ScrollView
+ import android.widget.TextView
+ import androidx.annotation.StyleRes
+ import androidx.core.content.ContextCompat
++import androidx.core.view.doOnLayout
++import com.quran.common.search.NoteTextIndex
++import com.quran.common.search.NoteTextQuery
+ import com.quran.labs.androidquran.R
+ import com.quran.labs.androidquran.ui.helpers.TranslationFootnoteHelper
+ import com.quran.labs.androidquran.ui.helpers.TypefaceWrappingSpan
+@@ -44,6 +49,10 @@ class InlineTranslationView @JvmOverloads constructor(
+   private var ayat: List<QuranAyahInfo>? = null
+   private var translations: List<LocalTranslation>? = null
+ 
++  private val ayahViews = mutableListOf<TextView>()
++  private var matches: List<Match> = emptyList()
++  private var selectedMatch: Match? = null
++
+   init {
+     init(context)
+   }
+@@ -84,6 +93,9 @@ class InlineTranslationView @JvmOverloads constructor(
+     translationFontSize = translationTextSize
+     ayahFontSize = ayahTextSize
+     linearLayout.removeAllViews()
++    ayahViews.clear()
++    matches = emptyList()
++    selectedMatch = null
+     if (ayat.isNotEmpty() && translations.isNotEmpty()) {
+       this.ayat = ayat
+       this.translations = translations
+@@ -101,6 +113,62 @@ class InlineTranslationView @JvmOverloads constructor(
+     scrollTo(0, 0)
+   }
+ 
++  /**
++   * Highlights [query] in the text of the ayahs, ignoring vowel marks and variants of a letter.
++   * An empty query clears the highlights.
++   *
++   * @return the number of matches
++   */
++  fun search(query: String): Int {
++    val textQuery = NoteTextQuery(query)
++    matches.forEach { it.clearHighlight() }
++    matches = ayahViews.flatMap { view ->
++      NoteTextIndex(view.text.toString()).matchRanges(textQuery).map { Match(view, it) }
++    }
++    selectedMatch = null
++    val color = ContextCompat.getColor(context, R.color.translation_search_match)
++    matches.forEach { it.highlight(color) }
++    return matches.size
++  }
++
++  /** Scrolls to the match at [index] of the last [search], and makes it stand out from the others. */
++  fun selectMatch(index: Int) {
++    val match = matches.getOrNull(index) ?: return
++    selectedMatch?.highlight(ContextCompat.getColor(context, R.color.translation_search_match))
++    selectedMatch = match
++    match.highlight(ContextCompat.getColor(context, R.color.translation_search_selected_match))
++    // the text may be new and not have its lines yet
++    doOnLayout {
++      val lines = match.view.layout
++      if (lines != null && match === selectedMatch) {
++        val lineTop = lines.getLineTop(lines.getLineForOffset(match.range.first))
++        val top = match.view.top + match.view.totalPaddingTop + lineTop
++        // leave some of the text before the match in view
++        smoothScrollTo(0, top - height / 4)
++      }
++    }
++  }
++
++  private class Match(val view: TextView, val range: IntRange) {
++    private var span: BackgroundColorSpan? = null
++
++    fun highlight(color: Int) {
++      clearHighlight()
++      span = BackgroundColorSpan(color).also {
++        text.setSpan(it, range.first, range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
++      }
++    }
++
++    fun clearHighlight() {
++      span?.let { text.removeSpan(it) }
++      span = null
++    }
++
++    // selectable text is always spannable
++    private val text: Spannable
++      get() = view.text as Spannable
++  }
++
+   private fun addFooterSpacer() {
+     val params = LinearLayout.LayoutParams(
+       LayoutParams.MATCH_PARENT, footerSpacerHeight
+@@ -152,6 +220,7 @@ class InlineTranslationView @JvmOverloads constructor(
+     params.setMargins(leftRightMargin, topBottomMargin, leftRightMargin, topBottomMargin)
+     ayahView.setTextIsSelectable(true)
+     linearLayout.addView(ayahView, params)
++    ayahViews.add(ayahView)
+   }
+ 
+   private fun collapsedFootnoteSpan(number: Int): SpannableString {
+diff --git a/app/src/main/res/values-night/colors.xml b/app/src/main/res/values-night/colors.xml
+index 23584c4..98e7d6f 100644
+--- a/app/src/main/res/values-night/colors.xml
++++ b/app/src/main/res/values-night/colors.xml
+@@ -28,6 +28,9 @@
+ 
+   <color name="default_text">#ffffffff</color>
+ 
++  <color name="translation_search_match">#ff5a4a00</color>
++  <color name="translation_search_selected_match">#ff8a5a00</color>
++
+   <color name="text_primary">#ffffffff</color>
+   <color name="text_hint_color">#80ffffff</color>
+ </resources>
+diff --git a/app/src/main/res/values/colors.xml b/app/src/main/res/values/colors.xml
+index 86e1fdb..48e7cda 100644
+--- a/app/src/main/res/values/colors.xml
++++ b/app/src/main/res/values/colors.xml
+@@ -37,6 +37,8 @@
+   <color name="note_highlight">#40EBEB21</color>
+   <color name="bookmark_highlight">#40A4A4A4</color>
+   <color name="translation_highlight">#ff33b5e5</color>
++  <color name="translation_search_match">#fffff2a8</color>
++  <color name="translation_search_selected_match">#ffffc94d</color>
+   <color name="panel_label">@color/accent_color</color>
+   <color name="notification_color">#ff112e44</color>
+   <color name="audio_notification_color">@color/download_button_background</color>
+diff --git a/app/src/test/java/com/quran/labs/androidquran/view/InlineTranslationViewTest.kt b/app/src/test/java/com/quran/labs/androidquran/view/InlineTranslationViewTest.kt
+index fc1d770..e7fb931 100644
+--- a/app/src/test/java/com/quran/labs/androidquran/view/InlineTranslationViewTest.kt
++++ b/app/src/test/java/com/quran/labs/androidquran/view/InlineTranslationViewTest.kt
+@@ -1,7 +1,11 @@
+ package com.quran.labs.androidquran.view
+ 
+ import android.content.Context
++import android.os.Looper
++import android.text.Spanned
++import android.text.style.BackgroundColorSpan
+ import android.util.TypedValue
++import android.view.View
+ import android.widget.LinearLayout
+ import android.widget.TextView
+ import androidx.test.core.app.ApplicationProvider
+@@ -13,7 +17,9 @@ import com.quran.mobile.translation.verse.QuranAyahInfo
+ import org.junit.Test
+ import org.junit.runner.RunWith
+ import org.robolectric.RobolectricTestRunner
++import org.robolectric.Shadows.shadowOf
+ import org.robolectric.annotation.Config
++import java.time.Duration
+ 
+ @Config(application = TestApplication::class, sdk = [33])
+ @RunWith(RobolectricTestRunner::class)
+@@ -31,6 +37,76 @@ class InlineTranslationViewTest {
+     assertTextSizes(view, ayahTextSize = 20, translationTextSize = 30)
+   }
+ 
++  @Test
++  fun searchHighlightsVowelledTextForAPlainQuery() {
++    val view = viewWith("وَٱسۡتَعِينُواْ بِٱلصَّبۡرِ", "إن الصبر ضياء")
++
++    assertThat(view.search("الصبر")).isEqualTo(2)
++    assertThat(view.highlights().map { it.first }).containsExactly("ٱلصَّبۡرِ", "الصبر").inOrder()
++
++    assertThat(view.search("الشكر")).isEqualTo(0)
++    assertThat(view.highlights()).isEmpty()
++  }
++
++  @Test
++  fun onlyTheSelectedMatchStandsOut() {
++    val view = viewWith("patience", "Patience")
++    view.search("patience")
++    val (match) = view.highlights().map { it.second }.distinct()
++
++    for ((selected, other) in listOf(0 to 1, 1 to 0)) {
++      view.selectMatch(selected)
++      val colors = view.highlights().map { it.second }
++      assertThat(colors).hasSize(2)
++      assertThat(colors[selected]).isNotEqualTo(match)
++      assertThat(colors[other]).isEqualTo(match)
++    }
++  }
++
++  @Test
++  fun anEmptyQueryClearsTheHighlights() {
++    val view = viewWith("patience")
++    view.search("patience")
++    view.selectMatch(0)
++
++    assertThat(view.search("")).isEqualTo(0)
++    view.selectMatch(0)
++    assertThat(view.highlights()).isEmpty()
++  }
++
++  @Test
++  fun selectingAMatchScrollsToIt() {
++    val view = viewWith("word ".repeat(2000) + "patience")
++    view.measure(
++      View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
++      View.MeasureSpec.makeMeasureSpec(300, View.MeasureSpec.EXACTLY)
++    )
++    view.layout(0, 0, 400, 300)
++    view.search("patience")
++    view.selectMatch(0)
++    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
++    view.computeScroll()
++    assertThat(view.scrollY).isGreaterThan(0)
++  }
++
++  private fun viewWith(vararg texts: String) = InlineTranslationView(context).apply {
++    val ayahs = texts.mapIndexed { index, text ->
++      QuranAyahInfo(2, index + 1, null, listOf(AyahTranslation(localTranslation(), text)), index + 8)
++    }
++    setAyahs(listOf(localTranslation()), ayahs, translationTextSize = 15, ayahTextSize = 15)
++  }
++
++  /** The highlighted text and its color, in reading order. */
++  private fun InlineTranslationView.highlights(): List<Pair<String, Int>> {
++    val rows = getChildAt(0) as LinearLayout
++    return (0 until rows.childCount).map { rows.getChildAt(it) }.filterIsInstance<TextView>().flatMap { row ->
++      val text = row.text as? Spanned ?: return@flatMap emptyList()
++      text.getSpans(0, text.length, BackgroundColorSpan::class.java)
++        .sortedBy { text.getSpanStart(it) }
++        .map { text.substring(text.getSpanStart(it), text.getSpanEnd(it)) to it.backgroundColor }
++    }
++  }
++
+   private fun assertTextSizes(view: InlineTranslationView, ayahTextSize: Int, translationTextSize: Int) {
+     val rows = view.getChildAt(0) as LinearLayout
+     val ayahHeader = rows.getChildAt(0) as TextView
+diff --git a/feature/translation/src/main/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationContent.kt b/feature/translation/src/main/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationContent.kt
+index c97b2f4..1713f05 100644
+--- a/feature/translation/src/main/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationContent.kt
++++ b/feature/translation/src/main/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationContent.kt
+@@ -2,8 +2,10 @@ package com.quran.mobile.feature.translation.inline
+ 
+ import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.fillMaxWidth
++import androidx.compose.foundation.layout.imePadding
+ import androidx.compose.foundation.layout.navigationBarsPadding
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.material3.Button
+@@ -13,6 +15,7 @@ import androidx.compose.material3.DropdownMenu
+ import androidx.compose.material3.DropdownMenuItem
+ import androidx.compose.material3.FilledTonalIconButton
+ import androidx.compose.material3.Icon
++import androidx.compose.material3.IconButton
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.Text
+ import androidx.compose.material3.TextButton
+@@ -42,11 +45,22 @@ fun InlineTranslationContent(
+   onPreviousAyah: () -> Unit,
+   onManageTranslations: () -> Unit,
+   modifier: Modifier = Modifier,
++  search: InlineTranslationSearch = remember { InlineTranslationSearch() },
+   verseContent: @Composable (InlineTranslationBody.Verses) -> Unit
+ ) {
+-  Column(modifier.fillMaxSize().navigationBarsPadding()) {
++  Column(modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
+     if (state.translations.isNotEmpty()) {
+-      TranslationPicker(state, onManageTranslations)
++      val barModifier = Modifier.padding(start = 20.dp, end = 8.dp, top = 10.dp)
++      if (search.isOpen) {
++        InlineTranslationSearchBar(search, barModifier)
++      } else {
++        Row(barModifier, verticalAlignment = Alignment.CenterVertically) {
++          TranslationPicker(state, onManageTranslations, Modifier.weight(1f))
++          IconButton(onClick = search::open) {
++            Icon(QuranIcons.Search, stringResource(R.string.translation_search_hint))
++          }
++        }
++      }
+     }
+     Box(Modifier.fillMaxSize()) {
+       when (val body = state.body) {
+@@ -75,9 +89,13 @@ fun InlineTranslationContent(
+ }
+ 
+ @Composable
+-private fun TranslationPicker(state: InlineTranslationState, onManageTranslations: () -> Unit) {
++private fun TranslationPicker(
++  state: InlineTranslationState,
++  onManageTranslations: () -> Unit,
++  modifier: Modifier
++) {
+   val expanded = remember { mutableStateOf(false) }
+-  Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp)) {
++  Box(modifier) {
+     TextButton(onClick = { expanded.value = true }, modifier = Modifier.fillMaxWidth()) {
+       Text(stringResource(R.string.translations), modifier = Modifier.weight(1f))
+       Icon(QuranIcons.ExpandMore, contentDescription = null)
+diff --git a/feature/translation/src/main/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationSearch.kt b/feature/translation/src/main/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationSearch.kt
+new file mode 100644
+index 0000000..e33a1d1
+--- /dev/null
++++ b/feature/translation/src/main/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationSearch.kt
+@@ -0,0 +1,54 @@
++package com.quran.mobile.feature.translation.inline
++
++import androidx.compose.foundation.text.input.TextFieldState
++import androidx.compose.foundation.text.input.clearText
++import androidx.compose.runtime.Stable
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableIntStateOf
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.setValue
++
++/**
++ * A search of the text that the panel shows.
++ *
++ * Whatever draws the text finds [query] in it, reports the matches to [onMatchesFound], and keeps
++ * the match at [selectedIndex] in view.
++ */
++@Stable
++class InlineTranslationSearch {
++  internal val text = TextFieldState()
++
++  var isOpen by mutableStateOf(false)
++    private set
++  var matchCount by mutableIntStateOf(0)
++    private set
++  var selectedIndex by mutableIntStateOf(0)
++    private set
++
++  /** Empty unless the search is open. */
++  val query: String
++    get() = if (isOpen) text.text.trim().toString() else ""
++
++  fun open() {
++    isOpen = true
++  }
++
++  fun close() {
++    isOpen = false
++    text.clearText()
++  }
++
++  fun onMatchesFound(count: Int) {
++    matchCount = count
++    selectedIndex = 0
++  }
++
++  internal fun selectNext() = select(selectedIndex + 1)
++
++  internal fun selectPrevious() = select(selectedIndex - 1)
++
++  /** Goes around from the last match to the first and back. */
++  private fun select(index: Int) {
++    if (matchCount > 0) selectedIndex = index.mod(matchCount)
++  }
++}
+diff --git a/feature/translation/src/main/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationSearchBar.kt b/feature/translation/src/main/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationSearchBar.kt
+new file mode 100644
+index 0000000..df84647
+--- /dev/null
++++ b/feature/translation/src/main/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationSearchBar.kt
+@@ -0,0 +1,120 @@
++package com.quran.mobile.feature.translation.inline
++
++import androidx.compose.foundation.layout.Box
++import androidx.compose.foundation.layout.Row
++import androidx.compose.foundation.layout.fillMaxWidth
++import androidx.compose.foundation.layout.heightIn
++import androidx.compose.foundation.layout.padding
++import androidx.compose.foundation.text.BasicTextField
++import androidx.compose.foundation.text.KeyboardOptions
++import androidx.compose.foundation.text.input.TextFieldLineLimits
++import androidx.compose.material3.Icon
++import androidx.compose.material3.IconButton
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.Text
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.LaunchedEffect
++import androidx.compose.runtime.remember
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.rotate
++import androidx.compose.ui.focus.FocusRequester
++import androidx.compose.ui.focus.focusRequester
++import androidx.compose.ui.graphics.SolidColor
++import androidx.compose.ui.platform.LocalConfiguration
++import androidx.compose.ui.platform.LocalSoftwareKeyboardController
++import androidx.compose.ui.res.stringResource
++import androidx.compose.ui.semantics.LiveRegionMode
++import androidx.compose.ui.semantics.liveRegion
++import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.text.input.ImeAction
++import androidx.compose.ui.text.style.TextDirection
++import androidx.compose.ui.text.style.TextOverflow
++import androidx.compose.ui.tooling.preview.Preview
++import androidx.compose.ui.unit.dp
++import com.quran.labs.androidquran.common.ui.core.QuranIcons
++import com.quran.labs.androidquran.common.ui.core.QuranTheme
++import com.quran.mobile.feature.translation.R
++import java.text.NumberFormat
++
++@Composable
++internal fun InlineTranslationSearchBar(search: InlineTranslationSearch, modifier: Modifier = Modifier) {
++  Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
++    SearchField(search, Modifier.weight(1f))
++    if (search.query.isNotEmpty()) {
++      MatchCount(search, Modifier.padding(horizontal = 8.dp))
++      val canMove = search.matchCount > 1
++      IconButton(onClick = search::selectPrevious, enabled = canMove) {
++        Icon(
++          imageVector = QuranIcons.ExpandMore,
++          contentDescription = stringResource(R.string.translation_search_previous),
++          modifier = Modifier.rotate(180f)
++        )
++      }
++      IconButton(onClick = search::selectNext, enabled = canMove) {
++        Icon(QuranIcons.ExpandMore, stringResource(R.string.translation_search_next))
++      }
++    }
++    IconButton(onClick = search::close) {
++      Icon(QuranIcons.Close, stringResource(R.string.translation_search_close))
++    }
++  }
++}
++
++@Composable
++private fun SearchField(search: InlineTranslationSearch, modifier: Modifier) {
++  val focus = remember { FocusRequester() }
++  val keyboard = LocalSoftwareKeyboardController.current
++  val style = MaterialTheme.typography.bodyLarge.copy(
++    color = MaterialTheme.colorScheme.onSurface,
++    textDirection = TextDirection.Content
++  )
++  LaunchedEffect(focus) { focus.requestFocus() }
++  BasicTextField(
++    state = search.text,
++    modifier = modifier.heightIn(min = 48.dp).focusRequester(focus),
++    lineLimits = TextFieldLineLimits.SingleLine,
++    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
++    // the keyboard covers most of the text that was searched
++    onKeyboardAction = { keyboard?.hide() },
++    textStyle = style,
++    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
++    decorator = { field ->
++      Box(contentAlignment = Alignment.CenterStart) {
++        if (search.text.text.isEmpty()) {
++          Text(
++            text = stringResource(R.string.translation_search_hint),
++            style = style,
++            color = MaterialTheme.colorScheme.onSurfaceVariant,
++            maxLines = 1,
++            overflow = TextOverflow.Ellipsis
++          )
++        }
++        // Otherwise the field is only ten letters wide, which misplaces right-to-left text.
++        Box(modifier = Modifier.fillMaxWidth(), propagateMinConstraints = true) { field() }
++      }
++    }
++  )
++}
++
++@Composable
++private fun MatchCount(search: InlineTranslationSearch, modifier: Modifier) {
++  val locale = LocalConfiguration.current.locales[0]
++  val numbers = remember(locale) { NumberFormat.getIntegerInstance(locale) }
++  val selected = if (search.matchCount == 0) 0 else search.selectedIndex + 1
++  Text(
++    text = "${numbers.format(selected)}/${numbers.format(search.matchCount)}",
++    modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
++    style = MaterialTheme.typography.bodyMedium,
++    color = MaterialTheme.colorScheme.onSurfaceVariant,
++    maxLines = 1
++  )
++}
++
++@Preview(showBackground = true, widthDp = 360)
++@Composable
++private fun InlineTranslationSearchBarPreview() {
++  QuranTheme {
++    InlineTranslationSearchBar(remember { InlineTranslationSearch().apply { open() } })
++  }
++}
+diff --git a/feature/translation/src/main/res/values-ar/strings.xml b/feature/translation/src/main/res/values-ar/strings.xml
+new file mode 100644
+index 0000000..d7a557e
+--- /dev/null
++++ b/feature/translation/src/main/res/values-ar/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">ابحث في التفسير</string>
++  <string name="translation_search_previous">النتيجة السابقة</string>
++  <string name="translation_search_next">النتيجة التالية</string>
++  <string name="translation_search_close">إغلاق البحث</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-az/strings.xml b/feature/translation/src/main/res/values-az/strings.xml
+new file mode 100644
+index 0000000..a2b9cc2
+--- /dev/null
++++ b/feature/translation/src/main/res/values-az/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Bu tərcümədə axtar</string>
++  <string name="translation_search_previous">Əvvəlki nəticə</string>
++  <string name="translation_search_next">Növbəti nəticə</string>
++  <string name="translation_search_close">Axtarışı bağla</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-bg/strings.xml b/feature/translation/src/main/res/values-bg/strings.xml
+new file mode 100644
+index 0000000..de79550
+--- /dev/null
++++ b/feature/translation/src/main/res/values-bg/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Търсене в този превод</string>
++  <string name="translation_search_previous">Предишно съвпадение</string>
++  <string name="translation_search_next">Следващо съвпадение</string>
++  <string name="translation_search_close">Затваряне на търсенето</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-bn/strings.xml b/feature/translation/src/main/res/values-bn/strings.xml
+new file mode 100644
+index 0000000..1c41d43
+--- /dev/null
++++ b/feature/translation/src/main/res/values-bn/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">এই অনুবাদে খুঁজুন</string>
++  <string name="translation_search_previous">আগের ফলাফল</string>
++  <string name="translation_search_next">পরের ফলাফল</string>
++  <string name="translation_search_close">অনুসন্ধান বন্ধ করুন</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-bs/strings.xml b/feature/translation/src/main/res/values-bs/strings.xml
+new file mode 100644
+index 0000000..57b14fb
+--- /dev/null
++++ b/feature/translation/src/main/res/values-bs/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Pretražite ovaj prijevod</string>
++  <string name="translation_search_previous">Prethodni rezultat</string>
++  <string name="translation_search_next">Sljedeći rezultat</string>
++  <string name="translation_search_close">Zatvori pretragu</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-cs/strings.xml b/feature/translation/src/main/res/values-cs/strings.xml
+new file mode 100644
+index 0000000..15062be
+--- /dev/null
++++ b/feature/translation/src/main/res/values-cs/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Hledat v tomto překladu</string>
++  <string name="translation_search_previous">Předchozí shoda</string>
++  <string name="translation_search_next">Další shoda</string>
++  <string name="translation_search_close">Zavřít hledání</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-da/strings.xml b/feature/translation/src/main/res/values-da/strings.xml
+new file mode 100644
+index 0000000..6bd11fe
+--- /dev/null
++++ b/feature/translation/src/main/res/values-da/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Søg i denne oversættelse</string>
++  <string name="translation_search_previous">Forrige match</string>
++  <string name="translation_search_next">Næste match</string>
++  <string name="translation_search_close">Luk søgning</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-de/strings.xml b/feature/translation/src/main/res/values-de/strings.xml
+new file mode 100644
+index 0000000..897b17f
+--- /dev/null
++++ b/feature/translation/src/main/res/values-de/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Diese Übersetzung durchsuchen</string>
++  <string name="translation_search_previous">Vorheriger Treffer</string>
++  <string name="translation_search_next">Nächster Treffer</string>
++  <string name="translation_search_close">Suche schließen</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-el/strings.xml b/feature/translation/src/main/res/values-el/strings.xml
+new file mode 100644
+index 0000000..6698350
+--- /dev/null
++++ b/feature/translation/src/main/res/values-el/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Αναζήτηση σε αυτή τη μετάφραση</string>
++  <string name="translation_search_previous">Προηγούμενο αποτέλεσμα</string>
++  <string name="translation_search_next">Επόμενο αποτέλεσμα</string>
++  <string name="translation_search_close">Κλείσιμο αναζήτησης</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-es/strings.xml b/feature/translation/src/main/res/values-es/strings.xml
+new file mode 100644
+index 0000000..fc22cc4
+--- /dev/null
++++ b/feature/translation/src/main/res/values-es/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Buscar en esta traducción</string>
++  <string name="translation_search_previous">Resultado anterior</string>
++  <string name="translation_search_next">Resultado siguiente</string>
++  <string name="translation_search_close">Cerrar la búsqueda</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-et/strings.xml b/feature/translation/src/main/res/values-et/strings.xml
+new file mode 100644
+index 0000000..24f93e9
+--- /dev/null
++++ b/feature/translation/src/main/res/values-et/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Otsi sellest tõlkest</string>
++  <string name="translation_search_previous">Eelmine vaste</string>
++  <string name="translation_search_next">Järgmine vaste</string>
++  <string name="translation_search_close">Sulge otsing</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-fa/strings.xml b/feature/translation/src/main/res/values-fa/strings.xml
+new file mode 100644
+index 0000000..f2ce72f
+--- /dev/null
++++ b/feature/translation/src/main/res/values-fa/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">جستجو در این ترجمه</string>
++  <string name="translation_search_previous">نتیجهٔ قبلی</string>
++  <string name="translation_search_next">نتیجهٔ بعدی</string>
++  <string name="translation_search_close">بستن جستجو</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-fi/strings.xml b/feature/translation/src/main/res/values-fi/strings.xml
+new file mode 100644
+index 0000000..53714d5
+--- /dev/null
++++ b/feature/translation/src/main/res/values-fi/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Hae tästä käännöksestä</string>
++  <string name="translation_search_previous">Edellinen osuma</string>
++  <string name="translation_search_next">Seuraava osuma</string>
++  <string name="translation_search_close">Sulje haku</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-fr/strings.xml b/feature/translation/src/main/res/values-fr/strings.xml
+new file mode 100644
+index 0000000..1c2333a
+--- /dev/null
++++ b/feature/translation/src/main/res/values-fr/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Rechercher dans cette traduction</string>
++  <string name="translation_search_previous">Résultat précédent</string>
++  <string name="translation_search_next">Résultat suivant</string>
++  <string name="translation_search_close">Fermer la recherche</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-hi/strings.xml b/feature/translation/src/main/res/values-hi/strings.xml
+new file mode 100644
+index 0000000..96fe445
+--- /dev/null
++++ b/feature/translation/src/main/res/values-hi/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">इस अनुवाद में खोजें</string>
++  <string name="translation_search_previous">पिछला परिणाम</string>
++  <string name="translation_search_next">अगला परिणाम</string>
++  <string name="translation_search_close">खोज बंद करें</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-hr/strings.xml b/feature/translation/src/main/res/values-hr/strings.xml
+new file mode 100644
+index 0000000..e7a0fcc
+--- /dev/null
++++ b/feature/translation/src/main/res/values-hr/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Pretražite ovaj prijevod</string>
++  <string name="translation_search_previous">Prethodni rezultat</string>
++  <string name="translation_search_next">Sljedeći rezultat</string>
++  <string name="translation_search_close">Zatvori pretraživanje</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-hu/strings.xml b/feature/translation/src/main/res/values-hu/strings.xml
+new file mode 100644
+index 0000000..e04caaa
+--- /dev/null
++++ b/feature/translation/src/main/res/values-hu/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Keresés ebben a fordításban</string>
++  <string name="translation_search_previous">Előző találat</string>
++  <string name="translation_search_next">Következő találat</string>
++  <string name="translation_search_close">Keresés bezárása</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-in/strings.xml b/feature/translation/src/main/res/values-in/strings.xml
+new file mode 100644
+index 0000000..5f76932
+--- /dev/null
++++ b/feature/translation/src/main/res/values-in/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Cari dalam terjemahan ini</string>
++  <string name="translation_search_previous">Hasil sebelumnya</string>
++  <string name="translation_search_next">Hasil berikutnya</string>
++  <string name="translation_search_close">Tutup pencarian</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-it/strings.xml b/feature/translation/src/main/res/values-it/strings.xml
+new file mode 100644
+index 0000000..3344263
+--- /dev/null
++++ b/feature/translation/src/main/res/values-it/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Cerca in questa traduzione</string>
++  <string name="translation_search_previous">Risultato precedente</string>
++  <string name="translation_search_next">Risultato successivo</string>
++  <string name="translation_search_close">Chiudi la ricerca</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-ja/strings.xml b/feature/translation/src/main/res/values-ja/strings.xml
+new file mode 100644
+index 0000000..88f64f7
+--- /dev/null
++++ b/feature/translation/src/main/res/values-ja/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">この翻訳を検索</string>
++  <string name="translation_search_previous">前の一致</string>
++  <string name="translation_search_next">次の一致</string>
++  <string name="translation_search_close">検索を閉じる</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-kk/strings.xml b/feature/translation/src/main/res/values-kk/strings.xml
+new file mode 100644
+index 0000000..e8ae7d2
+--- /dev/null
++++ b/feature/translation/src/main/res/values-kk/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Осы аудармадан іздеу</string>
++  <string name="translation_search_previous">Алдыңғы нәтиже</string>
++  <string name="translation_search_next">Келесі нәтиже</string>
++  <string name="translation_search_close">Іздеуді жабу</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-ko/strings.xml b/feature/translation/src/main/res/values-ko/strings.xml
+new file mode 100644
+index 0000000..a0196e6
+--- /dev/null
++++ b/feature/translation/src/main/res/values-ko/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">이 번역에서 검색</string>
++  <string name="translation_search_previous">이전 결과</string>
++  <string name="translation_search_next">다음 결과</string>
++  <string name="translation_search_close">검색 닫기</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-ku/strings.xml b/feature/translation/src/main/res/values-ku/strings.xml
+new file mode 100644
+index 0000000..606c065
+--- /dev/null
++++ b/feature/translation/src/main/res/values-ku/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">لەم وەرگێڕانەدا بگەڕێ</string>
++  <string name="translation_search_previous">ئەنجامی پێشوو</string>
++  <string name="translation_search_next">ئەنجامی دواتر</string>
++  <string name="translation_search_close">داخستنی گەڕان</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-lt/strings.xml b/feature/translation/src/main/res/values-lt/strings.xml
+new file mode 100644
+index 0000000..d6bf537
+--- /dev/null
++++ b/feature/translation/src/main/res/values-lt/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Ieškoti šiame vertime</string>
++  <string name="translation_search_previous">Ankstesnis atitikmuo</string>
++  <string name="translation_search_next">Kitas atitikmuo</string>
++  <string name="translation_search_close">Uždaryti paiešką</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-lv/strings.xml b/feature/translation/src/main/res/values-lv/strings.xml
+new file mode 100644
+index 0000000..c617605
+--- /dev/null
++++ b/feature/translation/src/main/res/values-lv/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Meklēt šajā tulkojumā</string>
++  <string name="translation_search_previous">Iepriekšējā atbilstība</string>
++  <string name="translation_search_next">Nākamā atbilstība</string>
++  <string name="translation_search_close">Aizvērt meklēšanu</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-ms/strings.xml b/feature/translation/src/main/res/values-ms/strings.xml
+new file mode 100644
+index 0000000..c4feaf6
+--- /dev/null
++++ b/feature/translation/src/main/res/values-ms/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Cari dalam terjemahan ini</string>
++  <string name="translation_search_previous">Padanan sebelumnya</string>
++  <string name="translation_search_next">Padanan seterusnya</string>
++  <string name="translation_search_close">Tutup carian</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-nl/strings.xml b/feature/translation/src/main/res/values-nl/strings.xml
+new file mode 100644
+index 0000000..502b72c
+--- /dev/null
++++ b/feature/translation/src/main/res/values-nl/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Zoek in deze vertaling</string>
++  <string name="translation_search_previous">Vorig resultaat</string>
++  <string name="translation_search_next">Volgend resultaat</string>
++  <string name="translation_search_close">Zoeken sluiten</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-pl/strings.xml b/feature/translation/src/main/res/values-pl/strings.xml
+new file mode 100644
+index 0000000..3b9adf8
+--- /dev/null
++++ b/feature/translation/src/main/res/values-pl/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Szukaj w tym tłumaczeniu</string>
++  <string name="translation_search_previous">Poprzedni wynik</string>
++  <string name="translation_search_next">Następny wynik</string>
++  <string name="translation_search_close">Zamknij wyszukiwanie</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-ps/strings.xml b/feature/translation/src/main/res/values-ps/strings.xml
+new file mode 100644
+index 0000000..248473b
+--- /dev/null
++++ b/feature/translation/src/main/res/values-ps/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">په دې ژباړه کې ولټوئ</string>
++  <string name="translation_search_previous">مخکینۍ پایله</string>
++  <string name="translation_search_next">راتلونکې پایله</string>
++  <string name="translation_search_close">لټون بند کړئ</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-pt/strings.xml b/feature/translation/src/main/res/values-pt/strings.xml
+new file mode 100644
+index 0000000..1e95f11
+--- /dev/null
++++ b/feature/translation/src/main/res/values-pt/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Pesquisar nesta tradução</string>
++  <string name="translation_search_previous">Resultado anterior</string>
++  <string name="translation_search_next">Próximo resultado</string>
++  <string name="translation_search_close">Fechar pesquisa</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-ro/strings.xml b/feature/translation/src/main/res/values-ro/strings.xml
+new file mode 100644
+index 0000000..fc78027
+--- /dev/null
++++ b/feature/translation/src/main/res/values-ro/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Caută în această traducere</string>
++  <string name="translation_search_previous">Rezultatul anterior</string>
++  <string name="translation_search_next">Rezultatul următor</string>
++  <string name="translation_search_close">Închide căutarea</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-ru/strings.xml b/feature/translation/src/main/res/values-ru/strings.xml
+new file mode 100644
+index 0000000..13737af
+--- /dev/null
++++ b/feature/translation/src/main/res/values-ru/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Поиск в этом переводе</string>
++  <string name="translation_search_previous">Предыдущее совпадение</string>
++  <string name="translation_search_next">Следующее совпадение</string>
++  <string name="translation_search_close">Закрыть поиск</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-sk/strings.xml b/feature/translation/src/main/res/values-sk/strings.xml
+new file mode 100644
+index 0000000..38fa35d
+--- /dev/null
++++ b/feature/translation/src/main/res/values-sk/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Hľadať v tomto preklade</string>
++  <string name="translation_search_previous">Predchádzajúca zhoda</string>
++  <string name="translation_search_next">Ďalšia zhoda</string>
++  <string name="translation_search_close">Zavrieť hľadanie</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-sl/strings.xml b/feature/translation/src/main/res/values-sl/strings.xml
+new file mode 100644
+index 0000000..921149c
+--- /dev/null
++++ b/feature/translation/src/main/res/values-sl/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Išči v tem prevodu</string>
++  <string name="translation_search_previous">Prejšnji zadetek</string>
++  <string name="translation_search_next">Naslednji zadetek</string>
++  <string name="translation_search_close">Zapri iskanje</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-sq/strings.xml b/feature/translation/src/main/res/values-sq/strings.xml
+new file mode 100644
+index 0000000..a9eab08
+--- /dev/null
++++ b/feature/translation/src/main/res/values-sq/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Kërko në këtë përkthim</string>
++  <string name="translation_search_previous">Rezultati i mëparshëm</string>
++  <string name="translation_search_next">Rezultati tjetër</string>
++  <string name="translation_search_close">Mbyll kërkimin</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-sr/strings.xml b/feature/translation/src/main/res/values-sr/strings.xml
+new file mode 100644
+index 0000000..8f2a290
+--- /dev/null
++++ b/feature/translation/src/main/res/values-sr/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Pretražite ovaj prevod</string>
++  <string name="translation_search_previous">Prethodni rezultat</string>
++  <string name="translation_search_next">Sledeći rezultat</string>
++  <string name="translation_search_close">Zatvori pretragu</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-sv/strings.xml b/feature/translation/src/main/res/values-sv/strings.xml
+new file mode 100644
+index 0000000..8a522f7
+--- /dev/null
++++ b/feature/translation/src/main/res/values-sv/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Sök i den här översättningen</string>
++  <string name="translation_search_previous">Föregående träff</string>
++  <string name="translation_search_next">Nästa träff</string>
++  <string name="translation_search_close">Stäng sökningen</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-th/strings.xml b/feature/translation/src/main/res/values-th/strings.xml
+new file mode 100644
+index 0000000..b6ffcbc
+--- /dev/null
++++ b/feature/translation/src/main/res/values-th/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">ค้นหาในคำแปลนี้</string>
++  <string name="translation_search_previous">ผลลัพธ์ก่อนหน้า</string>
++  <string name="translation_search_next">ผลลัพธ์ถัดไป</string>
++  <string name="translation_search_close">ปิดการค้นหา</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-tr/strings.xml b/feature/translation/src/main/res/values-tr/strings.xml
+new file mode 100644
+index 0000000..017e58d
+--- /dev/null
++++ b/feature/translation/src/main/res/values-tr/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Bu mealde ara</string>
++  <string name="translation_search_previous">Önceki sonuç</string>
++  <string name="translation_search_next">Sonraki sonuç</string>
++  <string name="translation_search_close">Aramayı kapat</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-ug/strings.xml b/feature/translation/src/main/res/values-ug/strings.xml
+new file mode 100644
+index 0000000..2efb467
+--- /dev/null
++++ b/feature/translation/src/main/res/values-ug/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">بۇ تەرجىمىدىن ئىزدە</string>
++  <string name="translation_search_previous">ئالدىنقى نەتىجە</string>
++  <string name="translation_search_next">كېيىنكى نەتىجە</string>
++  <string name="translation_search_close">ئىزدەشنى تاقا</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-uk/strings.xml b/feature/translation/src/main/res/values-uk/strings.xml
+new file mode 100644
+index 0000000..4309363
+--- /dev/null
++++ b/feature/translation/src/main/res/values-uk/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Пошук у цьому перекладі</string>
++  <string name="translation_search_previous">Попередній збіг</string>
++  <string name="translation_search_next">Наступний збіг</string>
++  <string name="translation_search_close">Закрити пошук</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-ur/strings.xml b/feature/translation/src/main/res/values-ur/strings.xml
+new file mode 100644
+index 0000000..69e6d22
+--- /dev/null
++++ b/feature/translation/src/main/res/values-ur/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">اس ترجمے میں تلاش کریں</string>
++  <string name="translation_search_previous">پچھلا نتیجہ</string>
++  <string name="translation_search_next">اگلا نتیجہ</string>
++  <string name="translation_search_close">تلاش بند کریں</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-uz/strings.xml b/feature/translation/src/main/res/values-uz/strings.xml
+new file mode 100644
+index 0000000..1883edf
+--- /dev/null
++++ b/feature/translation/src/main/res/values-uz/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Shu tarjimadan izlash</string>
++  <string name="translation_search_previous">Oldingi natija</string>
++  <string name="translation_search_next">Keyingi natija</string>
++  <string name="translation_search_close">Qidiruvni yopish</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-vi/strings.xml b/feature/translation/src/main/res/values-vi/strings.xml
+new file mode 100644
+index 0000000..1cc8a69
+--- /dev/null
++++ b/feature/translation/src/main/res/values-vi/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">Tìm trong bản dịch này</string>
++  <string name="translation_search_previous">Kết quả trước</string>
++  <string name="translation_search_next">Kết quả tiếp theo</string>
++  <string name="translation_search_close">Đóng tìm kiếm</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values-zh/strings.xml b/feature/translation/src/main/res/values-zh/strings.xml
+new file mode 100644
+index 0000000..d24b793
+--- /dev/null
++++ b/feature/translation/src/main/res/values-zh/strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++  <string name="translation_search_hint">在此译文中搜索</string>
++  <string name="translation_search_previous">上一个结果</string>
++  <string name="translation_search_next">下一个结果</string>
++  <string name="translation_search_close">关闭搜索</string>
++</resources>
+diff --git a/feature/translation/src/main/res/values/strings.xml b/feature/translation/src/main/res/values/strings.xml
+index 2264509..52a0dbf 100644
+--- a/feature/translation/src/main/res/values/strings.xml
++++ b/feature/translation/src/main/res/values/strings.xml
+@@ -1,11 +1,15 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-  <!-- The reader supplies the localized versions of these existing resource names. -->
++  <!-- The reader supplies the localized versions of the existing resource names down to "previous". -->
+   <string name="translations">Translations</string>
+   <string name="more_translations">More Translations</string>
+   <string name="need_translation">You don\'t have any translations/tafaseer downloaded yet.</string>
+   <string name="get_translations">Get Translations</string>
+   <string name="next">Next</string>
+   <string name="previous">Previous</string>
++  <string name="translation_search_hint">Search this translation</string>
++  <string name="translation_search_previous">Previous match</string>
++  <string name="translation_search_next">Next match</string>
++  <string name="translation_search_close">Close search</string>
+   <string name="sura_ayah" translatable="false">%1$d:%2$d</string>
+ </resources>
+diff --git a/feature/translation/src/test/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationContentTest.kt b/feature/translation/src/test/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationContentTest.kt
+index e88e0a7..c663928 100644
+--- a/feature/translation/src/test/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationContentTest.kt
++++ b/feature/translation/src/test/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationContentTest.kt
+@@ -5,12 +5,16 @@ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.ui.semantics.ProgressBarRangeInfo
+ import androidx.compose.ui.semantics.SemanticsProperties
+ import androidx.compose.ui.test.SemanticsMatcher
++import androidx.compose.ui.test.assertIsEnabled
++import androidx.compose.ui.test.assertIsNotEnabled
+ import androidx.compose.ui.test.assertIsOff
+ import androidx.compose.ui.test.assertIsOn
++import androidx.compose.ui.test.hasSetTextAction
+ import androidx.compose.ui.test.junit4.v2.createComposeRule
+ import androidx.compose.ui.test.onNodeWithContentDescription
+ import androidx.compose.ui.test.onNodeWithText
+ import androidx.compose.ui.test.performClick
++import androidx.compose.ui.test.performTextInput
+ import com.google.common.truth.Truth.assertThat
+ import com.quran.data.model.VerseRange
+ import com.quran.mobile.translation.model.LocalTranslation
+@@ -82,4 +86,43 @@ class InlineTranslationContentTest {
+       assertThat(actions).containsExactly("next", "previous", "manage").inOrder()
+     }
+   }
++
++  @Test
++  fun searchReplacesThePickerAndGoesAroundTheMatches() {
++    val translation = LocalTranslation(filename = "first.db", translator = "First")
++    val search = InlineTranslationSearch()
++    compose.setContent {
++      InlineTranslationContent(
++        state = InlineTranslationState(
++          listOf(translation), setOf(translation.filename), InlineTranslationBody.Loading
++        ) {},
++        onNextAyah = {}, onPreviousAyah = {}, onManageTranslations = {}, search = search
++      ) {}
++    }
++    compose.onNodeWithContentDescription("Search this translation").performClick()
++    compose.onNodeWithText("Translations").assertDoesNotExist()
++    compose.onNodeWithContentDescription("Next match").assertDoesNotExist()
++
++    compose.onNode(hasSetTextAction()).performTextInput(" patience ")
++    compose.runOnIdle {
++      assertThat(search.query).isEqualTo("patience")
++      search.onMatchesFound(1)
++    }
++    compose.onNodeWithText("1/1").assertExists()
++    compose.onNodeWithContentDescription("Next match").assertIsNotEnabled()
++
++    compose.runOnIdle { search.onMatchesFound(3) }
++    compose.onNodeWithContentDescription("Next match").assertIsEnabled().performClick()
++    compose.onNodeWithText("2/3").assertExists()
++    repeat(2) { compose.onNodeWithContentDescription("Previous match").performClick() }
++    compose.onNodeWithText("3/3").assertExists()
++    compose.onNodeWithContentDescription("Next match").performClick()
++    compose.onNodeWithText("1/3").assertExists()
++
++    compose.onNodeWithContentDescription("Close search").performClick()
++    compose.onNodeWithText("Translations").assertExists()
++    compose.runOnIdle { assertThat(search.query).isEmpty() }
++    compose.onNodeWithContentDescription("Search this translation").performClick()
++    compose.runOnIdle { assertThat(search.query).isEmpty() }
++  }
+ }
+-- 
+2.43.0
+
