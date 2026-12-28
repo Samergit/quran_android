@@ -1,4 +1,4 @@
-From 2111f62ef95cf7585327fb194a6a42683070f87e Mon Sep 17 00:00:00 2001
+From a0cd5c0dfbb32c67691a3029f3128f57ed4c07bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 19:38:17 +0300
 Subject: [PATCH] Search the tafsir in the ayah panel
@@ -21,7 +21,7 @@ them need a native speaker's check.
  .../view/InlineTranslationView.kt             |  69 ++++++++++
  app/src/main/res/values-night/colors.xml      |   3 +
  app/src/main/res/values/colors.xml            |   2 +
- .../view/InlineTranslationViewTest.kt         |  76 +++++++++++
+ .../view/InlineTranslationViewTest.kt         |  89 +++++++++++++
  .../inline/InlineTranslationContent.kt        |  26 +++-
  .../inline/InlineTranslationSearch.kt         |  54 ++++++++
  .../inline/InlineTranslationSearchBar.kt      | 120 ++++++++++++++++++
@@ -72,7 +72,7 @@ them need a native speaker's check.
  .../src/main/res/values-zh/strings.xml        |   7 +
  .../src/main/res/values/strings.xml           |   6 +-
  .../inline/InlineTranslationContentTest.kt    |  43 +++++++
- 55 files changed, 736 insertions(+), 6 deletions(-)
+ 55 files changed, 749 insertions(+), 6 deletions(-)
  create mode 100644 feature/translation/src/main/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationSearch.kt
  create mode 100644 feature/translation/src/main/kotlin/com/quran/mobile/feature/translation/inline/InlineTranslationSearchBar.kt
  create mode 100644 feature/translation/src/main/res/values-ar/strings.xml
@@ -352,7 +352,7 @@ index 86e1fdb..48e7cda 100644
    <color name="notification_color">#ff112e44</color>
    <color name="audio_notification_color">@color/download_button_background</color>
 diff --git a/app/src/test/java/com/quran/labs/androidquran/view/InlineTranslationViewTest.kt b/app/src/test/java/com/quran/labs/androidquran/view/InlineTranslationViewTest.kt
-index fc1d770..e7fb931 100644
+index fc1d770..f2013ba 100644
 --- a/app/src/test/java/com/quran/labs/androidquran/view/InlineTranslationViewTest.kt
 +++ b/app/src/test/java/com/quran/labs/androidquran/view/InlineTranslationViewTest.kt
 @@ -1,7 +1,11 @@
@@ -367,17 +367,18 @@ index fc1d770..e7fb931 100644
  import android.widget.LinearLayout
  import android.widget.TextView
  import androidx.test.core.app.ApplicationProvider
-@@ -13,7 +17,9 @@ import com.quran.mobile.translation.verse.QuranAyahInfo
+@@ -13,7 +17,10 @@ import com.quran.mobile.translation.verse.QuranAyahInfo
  import org.junit.Test
  import org.junit.runner.RunWith
  import org.robolectric.RobolectricTestRunner
 +import org.robolectric.Shadows.shadowOf
  import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
 +import java.time.Duration
  
  @Config(application = TestApplication::class, sdk = [33])
  @RunWith(RobolectricTestRunner::class)
-@@ -31,6 +37,76 @@ class InlineTranslationViewTest {
+@@ -31,6 +38,88 @@ class InlineTranslationViewTest {
      assertTextSizes(view, ayahTextSize = 20, translationTextSize = 30)
    }
  
@@ -418,19 +419,31 @@ index fc1d770..e7fb931 100644
 +    assertThat(view.highlights()).isEmpty()
 +  }
 +
++  // the default graphics mode never wraps text
++  @GraphicsMode(GraphicsMode.Mode.NATIVE)
 +  @Test
-+  fun selectingAMatchScrollsToIt() {
-+    val view = viewWith("word ".repeat(2000) + "patience")
++  fun selectingAMatchBringsItIntoView() {
++    val words = "word ".repeat(1000)
++    val view = viewWith("patience ${words}patience $words")
 +    view.measure(
 +      View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
 +      View.MeasureSpec.makeMeasureSpec(300, View.MeasureSpec.EXACTLY)
 +    )
 +    view.layout(0, 0, 400, 300)
-+    view.search("patience")
-+    view.selectMatch(0)
-+    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
-+    view.computeScroll()
-+    assertThat(view.scrollY).isGreaterThan(0)
++    assertThat(view.search("patience")).isEqualTo(2)
++
++    val text = (view.getChildAt(0) as LinearLayout).getChildAt(1) as TextView
++    val offsets = listOf(0, "patience $words".length)
++    for (index in listOf(0, 1, 0)) {
++      view.selectMatch(index)
++      shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
++      view.computeScroll()
++
++      val line = text.layout.getLineForOffset(offsets[index])
++      val textTop = text.top + text.totalPaddingTop
++      assertThat(textTop + text.layout.getLineTop(line)).isAtLeast(view.scrollY)
++      assertThat(textTop + text.layout.getLineBottom(line)).isAtMost(view.scrollY + view.height)
++    }
 +  }
 +
 +  private fun viewWith(vararg texts: String) = InlineTranslationView(context).apply {
