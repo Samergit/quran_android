@@ -1,0 +1,72 @@
+name: Tafsir search check
+
+# Temporary: applies the patch to main, builds and tests it, and then pushes it as one clean commit.
+on:
+  push:
+    branches:
+      - tafsir-search-check
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tafsir-search-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the Code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Apply the patch to main
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          cp search-in-tafsir-panel.patch "$RUNNER_TEMP/"
+          git checkout -B search-in-tafsir-panel origin/main
+          git am "$RUNNER_TEMP/search-in-tafsir-panel.patch"
+          git commit --amend --reset-author --no-edit
+          git log --stat -1 | head -60
+
+      - name: Setup JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version-file: .github/workflows/.java-version
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build debug APK
+        run: ./gradlew assembleMadaniDebug
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: quran-tafsir-search-apk
+          path: app/build/outputs/apk/madani/debug/app-madani-debug.apk
+
+      - name: Run lint
+        run: ./gradlew lintMadaniDebug
+
+      - name: Run tests
+        run: ./gradlew testMadaniDebug testReleaseUnitTest -PdisableFirebase --continue
+
+      - name: Upload test reports
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: reports
+          path: |
+            **/build/reports/tests/
+            app/build/reports/lint-results-madaniDebug.html
+
+      - name: Push the clean branch
+        run: git push --force origin search-in-tafsir-panel
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx8G -XX:MaxMetaspaceSize=1G -XX:+HeapDumpOnOutOfMemoryError -XX:+UseParallelGC -Dfile.encoding=UTF-8"
