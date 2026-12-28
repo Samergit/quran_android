@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Išči v tem prevodu</string>
+  <string name="translation_search_previous">Prejšnji zadetek</string>
+  <string name="translation_search_next">Naslednji zadetek</string>
+  <string name="translation_search_close">Zapri iskanje</string>
+</resources>

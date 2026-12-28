@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Поиск в этом переводе</string>
+  <string name="translation_search_previous">Предыдущее совпадение</string>
+  <string name="translation_search_next">Следующее совпадение</string>
+  <string name="translation_search_close">Закрыть поиск</string>
+</resources>

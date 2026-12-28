@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Bu mealde ara</string>
+  <string name="translation_search_previous">Önceki sonuç</string>
+  <string name="translation_search_next">Sonraki sonuç</string>
+  <string name="translation_search_close">Aramayı kapat</string>
+</resources>

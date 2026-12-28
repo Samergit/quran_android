@@ -2,9 +2,11 @@ package com.quran.labs.androidquran.view
 
 import android.content.Context
 import android.graphics.Typeface
+import android.text.Spannable
 import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
@@ -15,6 +17,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.StyleRes
 import androidx.core.content.ContextCompat
+import androidx.core.view.doOnLayout
+import com.quran.common.search.NoteTextIndex
+import com.quran.common.search.NoteTextQuery
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.ui.helpers.TranslationFootnoteHelper
 import com.quran.labs.androidquran.ui.helpers.TypefaceWrappingSpan
@@ -43,6 +48,10 @@ class InlineTranslationView @JvmOverloads constructor(
 
   private var ayat: List<QuranAyahInfo>? = null
   private var translations: List<LocalTranslation>? = null
+
+  private val ayahViews = mutableListOf<TextView>()
+  private var matches: List<Match> = emptyList()
+  private var selectedMatch: Match? = null
 
   init {
     init(context)
@@ -84,6 +93,9 @@ class InlineTranslationView @JvmOverloads constructor(
     translationFontSize = translationTextSize
     ayahFontSize = ayahTextSize
     linearLayout.removeAllViews()
+    ayahViews.clear()
+    matches = emptyList()
+    selectedMatch = null
     if (ayat.isNotEmpty() && translations.isNotEmpty()) {
       this.ayat = ayat
       this.translations = translations
@@ -99,6 +111,62 @@ class InlineTranslationView @JvmOverloads constructor(
 
   fun resetScroll() {
     scrollTo(0, 0)
+  }
+
+  /**
+   * Highlights [query] in the text of the ayahs, ignoring vowel marks and variants of a letter.
+   * An empty query clears the highlights.
+   *
+   * @return the number of matches
+   */
+  fun search(query: String): Int {
+    val textQuery = NoteTextQuery(query)
+    matches.forEach { it.clearHighlight() }
+    matches = ayahViews.flatMap { view ->
+      NoteTextIndex(view.text.toString()).matchRanges(textQuery).map { Match(view, it) }
+    }
+    selectedMatch = null
+    val color = ContextCompat.getColor(context, R.color.translation_search_match)
+    matches.forEach { it.highlight(color) }
+    return matches.size
+  }
+
+  /** Scrolls to the match at [index] of the last [search], and makes it stand out from the others. */
+  fun selectMatch(index: Int) {
+    val match = matches.getOrNull(index) ?: return
+    selectedMatch?.highlight(ContextCompat.getColor(context, R.color.translation_search_match))
+    selectedMatch = match
+    match.highlight(ContextCompat.getColor(context, R.color.translation_search_selected_match))
+    // the text may be new and not have its lines yet
+    doOnLayout {
+      val lines = match.view.layout
+      if (lines != null && match === selectedMatch) {
+        val lineTop = lines.getLineTop(lines.getLineForOffset(match.range.first))
+        val top = match.view.top + match.view.totalPaddingTop + lineTop
+        // leave some of the text before the match in view
+        smoothScrollTo(0, top - height / 4)
+      }
+    }
+  }
+
+  private class Match(val view: TextView, val range: IntRange) {
+    private var span: BackgroundColorSpan? = null
+
+    fun highlight(color: Int) {
+      clearHighlight()
+      span = BackgroundColorSpan(color).also {
+        text.setSpan(it, range.first, range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+      }
+    }
+
+    fun clearHighlight() {
+      span?.let { text.removeSpan(it) }
+      span = null
+    }
+
+    // selectable text is always spannable
+    private val text: Spannable
+      get() = view.text as Spannable
   }
 
   private fun addFooterSpacer() {
@@ -152,6 +220,7 @@ class InlineTranslationView @JvmOverloads constructor(
     params.setMargins(leftRightMargin, topBottomMargin, leftRightMargin, topBottomMargin)
     ayahView.setTextIsSelectable(true)
     linearLayout.addView(ayahView, params)
+    ayahViews.add(ayahView)
   }
 
   private fun collapsedFootnoteSpan(number: Int): SpannableString {

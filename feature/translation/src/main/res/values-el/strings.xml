@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Αναζήτηση σε αυτή τη μετάφραση</string>
+  <string name="translation_search_previous">Προηγούμενο αποτέλεσμα</string>
+  <string name="translation_search_next">Επόμενο αποτέλεσμα</string>
+  <string name="translation_search_close">Κλείσιμο αναζήτησης</string>
+</resources>

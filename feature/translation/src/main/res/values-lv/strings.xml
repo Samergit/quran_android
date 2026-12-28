@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Meklēt šajā tulkojumā</string>
+  <string name="translation_search_previous">Iepriekšējā atbilstība</string>
+  <string name="translation_search_next">Nākamā atbilstība</string>
+  <string name="translation_search_close">Aizvērt meklēšanu</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Cari dalam terjemahan ini</string>
+  <string name="translation_search_previous">Padanan sebelumnya</string>
+  <string name="translation_search_next">Padanan seterusnya</string>
+  <string name="translation_search_close">Tutup carian</string>
+</resources>

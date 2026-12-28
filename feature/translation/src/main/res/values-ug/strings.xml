@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">بۇ تەرجىمىدىن ئىزدە</string>
+  <string name="translation_search_previous">ئالدىنقى نەتىجە</string>
+  <string name="translation_search_next">كېيىنكى نەتىجە</string>
+  <string name="translation_search_close">ئىزدەشنى تاقا</string>
+</resources>

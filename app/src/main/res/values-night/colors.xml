@@ -28,6 +28,9 @@
 
   <color name="default_text">#ffffffff</color>
 
+  <color name="translation_search_match">#ff5a4a00</color>
+  <color name="translation_search_selected_match">#ff8a5a00</color>
+
   <color name="text_primary">#ffffffff</color>
   <color name="text_hint_color">#80ffffff</color>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">在此译文中搜索</string>
+  <string name="translation_search_previous">上一个结果</string>
+  <string name="translation_search_next">下一个结果</string>
+  <string name="translation_search_close">关闭搜索</string>
+</resources>

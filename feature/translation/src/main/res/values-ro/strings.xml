@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Caută în această traducere</string>
+  <string name="translation_search_previous">Rezultatul anterior</string>
+  <string name="translation_search_next">Rezultatul următor</string>
+  <string name="translation_search_close">Închide căutarea</string>
+</resources>

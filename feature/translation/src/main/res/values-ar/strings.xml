@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">ابحث في التفسير</string>
+  <string name="translation_search_previous">النتيجة السابقة</string>
+  <string name="translation_search_next">النتيجة التالية</string>
+  <string name="translation_search_close">إغلاق البحث</string>
+</resources>

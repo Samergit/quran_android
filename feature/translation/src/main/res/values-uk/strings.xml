@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Пошук у цьому перекладі</string>
+  <string name="translation_search_previous">Попередній збіг</string>
+  <string name="translation_search_next">Наступний збіг</string>
+  <string name="translation_search_close">Закрити пошук</string>
+</resources>

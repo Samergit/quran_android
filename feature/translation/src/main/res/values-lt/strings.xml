@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Ieškoti šiame vertime</string>
+  <string name="translation_search_previous">Ankstesnis atitikmuo</string>
+  <string name="translation_search_next">Kitas atitikmuo</string>
+  <string name="translation_search_close">Uždaryti paiešką</string>
+</resources>

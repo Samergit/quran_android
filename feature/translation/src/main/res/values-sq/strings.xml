@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Kërko në këtë përkthim</string>
+  <string name="translation_search_previous">Rezultati i mëparshëm</string>
+  <string name="translation_search_next">Rezultati tjetër</string>
+  <string name="translation_search_close">Mbyll kërkimin</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Pretražite ovaj prijevod</string>
+  <string name="translation_search_previous">Prethodni rezultat</string>
+  <string name="translation_search_next">Sljedeći rezultat</string>
+  <string name="translation_search_close">Zatvori pretraživanje</string>
+</resources>

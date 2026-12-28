@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Hledat v tomto překladu</string>
+  <string name="translation_search_previous">Předchozí shoda</string>
+  <string name="translation_search_next">Další shoda</string>
+  <string name="translation_search_close">Zavřít hledání</string>
+</resources>

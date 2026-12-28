@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Søg i denne oversættelse</string>
+  <string name="translation_search_previous">Forrige match</string>
+  <string name="translation_search_next">Næste match</string>
+  <string name="translation_search_close">Luk søgning</string>
+</resources>

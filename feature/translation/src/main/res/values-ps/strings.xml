@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">په دې ژباړه کې ولټوئ</string>
+  <string name="translation_search_previous">مخکینۍ پایله</string>
+  <string name="translation_search_next">راتلونکې پایله</string>
+  <string name="translation_search_close">لټون بند کړئ</string>
+</resources>

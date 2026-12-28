@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Buscar en esta traducción</string>
+  <string name="translation_search_previous">Resultado anterior</string>
+  <string name="translation_search_next">Resultado siguiente</string>
+  <string name="translation_search_close">Cerrar la búsqueda</string>
+</resources>

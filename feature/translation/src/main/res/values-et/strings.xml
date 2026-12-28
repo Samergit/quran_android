@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Otsi sellest tõlkest</string>
+  <string name="translation_search_previous">Eelmine vaste</string>
+  <string name="translation_search_next">Järgmine vaste</string>
+  <string name="translation_search_close">Sulge otsing</string>
+</resources>

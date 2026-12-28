@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Hae tästä käännöksestä</string>
+  <string name="translation_search_previous">Edellinen osuma</string>
+  <string name="translation_search_next">Seuraava osuma</string>
+  <string name="translation_search_close">Sulje haku</string>
+</resources>

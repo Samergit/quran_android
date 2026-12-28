@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Shu tarjimadan izlash</string>
+  <string name="translation_search_previous">Oldingi natija</string>
+  <string name="translation_search_next">Keyingi natija</string>
+  <string name="translation_search_close">Qidiruvni yopish</string>
+</resources>

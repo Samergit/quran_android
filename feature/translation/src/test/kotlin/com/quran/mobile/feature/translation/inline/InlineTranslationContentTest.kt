@@ -5,12 +5,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import com.google.common.truth.Truth.assertThat
 import com.quran.data.model.VerseRange
 import com.quran.mobile.translation.model.LocalTranslation
@@ -81,5 +85,44 @@ class InlineTranslationContentTest {
       assertThat(selections).containsExactly(setOf(first.filename, second.filename), setOf(second.filename)).inOrder()
       assertThat(actions).containsExactly("next", "previous", "manage").inOrder()
     }
+  }
+
+  @Test
+  fun searchReplacesThePickerAndGoesAroundTheMatches() {
+    val translation = LocalTranslation(filename = "first.db", translator = "First")
+    val search = InlineTranslationSearch()
+    compose.setContent {
+      InlineTranslationContent(
+        state = InlineTranslationState(
+          listOf(translation), setOf(translation.filename), InlineTranslationBody.Loading
+        ) {},
+        onNextAyah = {}, onPreviousAyah = {}, onManageTranslations = {}, search = search
+      ) {}
+    }
+    compose.onNodeWithContentDescription("Search this translation").performClick()
+    compose.onNodeWithText("Translations").assertDoesNotExist()
+    compose.onNodeWithContentDescription("Next match").assertDoesNotExist()
+
+    compose.onNode(hasSetTextAction()).performTextInput(" patience ")
+    compose.runOnIdle {
+      assertThat(search.query).isEqualTo("patience")
+      search.onMatchesFound(1)
+    }
+    compose.onNodeWithText("1/1").assertExists()
+    compose.onNodeWithContentDescription("Next match").assertIsNotEnabled()
+
+    compose.runOnIdle { search.onMatchesFound(3) }
+    compose.onNodeWithContentDescription("Next match").assertIsEnabled().performClick()
+    compose.onNodeWithText("2/3").assertExists()
+    repeat(2) { compose.onNodeWithContentDescription("Previous match").performClick() }
+    compose.onNodeWithText("3/3").assertExists()
+    compose.onNodeWithContentDescription("Next match").performClick()
+    compose.onNodeWithText("1/3").assertExists()
+
+    compose.onNodeWithContentDescription("Close search").performClick()
+    compose.onNodeWithText("Translations").assertExists()
+    compose.runOnIdle { assertThat(search.query).isEmpty() }
+    compose.onNodeWithContentDescription("Search this translation").performClick()
+    compose.runOnIdle { assertThat(search.query).isEmpty() }
   }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Осы аудармадан іздеу</string>
+  <string name="translation_search_previous">Алдыңғы нәтиже</string>
+  <string name="translation_search_next">Келесі нәтиже</string>
+  <string name="translation_search_close">Іздеуді жабу</string>
+</resources>

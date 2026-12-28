@@ -6,7 +6,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -22,7 +27,9 @@ import com.quran.labs.androidquran.ui.PagerActivity
 import com.quran.labs.androidquran.ui.helpers.SlidingPagerAdapter
 import com.quran.labs.androidquran.view.InlineTranslationView
 import com.quran.mobile.di.AyahActionFragmentProvider
+import com.quran.mobile.feature.translation.inline.InlineTranslationBody
 import com.quran.mobile.feature.translation.inline.InlineTranslationContent
+import com.quran.mobile.feature.translation.inline.InlineTranslationSearch
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.math.abs
@@ -32,6 +39,7 @@ class AyahTranslationFragment : AyahActionFragment() {
   @Inject lateinit var presenterFactory: InlineTranslationPresenterFactory
 
   private val verseRange = MutableStateFlow<VerseRange?>(null)
+  private val search = InlineTranslationSearch()
 
   object Provider : AyahActionFragmentProvider {
     override val order = SlidingPagerAdapter.TRANSLATION_PAGE
@@ -56,9 +64,11 @@ class AyahTranslationFragment : AyahActionFragment() {
             state = state,
             onNextAyah = { readingEventPresenter.selectNextAyah(fallback = end) },
             onPreviousAyah = { readingEventPresenter.selectPreviousAyah(fallback = end) },
-            onManageTranslations = { (activity as? PagerActivity)?.startTranslationManager() }
+            onManageTranslations = { (activity as? PagerActivity)?.startTranslationManager() },
+            search = search
           ) { verses ->
             key(verses.range) {
+              val view = remember { mutableStateOf<InlineTranslationView?>(null) }
               AndroidView(
                 factory = { context ->
                   InlineTranslationView(context).apply {
@@ -67,6 +77,7 @@ class AyahTranslationFragment : AyahActionFragment() {
                     if (saved?.first == verses.range) {
                       doOnLayout { scrollTo(0, saved.second) }
                     }
+                    view.value = this
                   }
                 },
                 modifier = Modifier.fillMaxSize(),
@@ -80,11 +91,26 @@ class AyahTranslationFragment : AyahActionFragment() {
                   )
                 }
               )
+              view.value?.let { SearchVerses(it, verses) }
             }
           }
         }
       }
     }
+  }
+
+  @Composable
+  private fun SearchVerses(view: InlineTranslationView, verses: InlineTranslationBody.Verses) {
+    val query = search.query
+    // new verses replace the text along with its highlights
+    LaunchedEffect(view, verses, query) {
+      search.onMatchesFound(view.search(query))
+      snapshotFlow { search.selectedIndex }.collect { view.selectMatch(it) }
+    }
+  }
+
+  override fun onToggleDetailsPanel(isVisible: Boolean) {
+    if (!isVisible) search.close()
   }
 
   override fun refreshView() {

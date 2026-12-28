@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">এই অনুবাদে খুঁজুন</string>
+  <string name="translation_search_previous">আগের ফলাফল</string>
+  <string name="translation_search_next">পরের ফলাফল</string>
+  <string name="translation_search_close">অনুসন্ধান বন্ধ করুন</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">لەم وەرگێڕانەدا بگەڕێ</string>
+  <string name="translation_search_previous">ئەنجامی پێشوو</string>
+  <string name="translation_search_next">ئەنجامی دواتر</string>
+  <string name="translation_search_close">داخستنی گەڕان</string>
+</resources>

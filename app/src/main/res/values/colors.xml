@@ -37,6 +37,8 @@
   <color name="note_highlight">#40EBEB21</color>
   <color name="bookmark_highlight">#40A4A4A4</color>
   <color name="translation_highlight">#ff33b5e5</color>
+  <color name="translation_search_match">#fffff2a8</color>
+  <color name="translation_search_selected_match">#ffffc94d</color>
   <color name="panel_label">@color/accent_color</color>
   <color name="notification_color">#ff112e44</color>
   <color name="audio_notification_color">@color/download_button_background</color>

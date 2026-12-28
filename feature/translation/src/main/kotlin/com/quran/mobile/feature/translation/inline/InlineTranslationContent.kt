@@ -2,8 +2,10 @@ package com.quran.mobile.feature.translation.inline
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -13,6 +15,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,11 +45,22 @@ fun InlineTranslationContent(
   onPreviousAyah: () -> Unit,
   onManageTranslations: () -> Unit,
   modifier: Modifier = Modifier,
+  search: InlineTranslationSearch = remember { InlineTranslationSearch() },
   verseContent: @Composable (InlineTranslationBody.Verses) -> Unit
 ) {
-  Column(modifier.fillMaxSize().navigationBarsPadding()) {
+  Column(modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
     if (state.translations.isNotEmpty()) {
-      TranslationPicker(state, onManageTranslations)
+      val barModifier = Modifier.padding(start = 20.dp, end = 8.dp, top = 10.dp)
+      if (search.isOpen) {
+        InlineTranslationSearchBar(search, barModifier)
+      } else {
+        Row(barModifier, verticalAlignment = Alignment.CenterVertically) {
+          TranslationPicker(state, onManageTranslations, Modifier.weight(1f))
+          IconButton(onClick = search::open) {
+            Icon(QuranIcons.Search, stringResource(R.string.translation_search_hint))
+          }
+        }
+      }
     }
     Box(Modifier.fillMaxSize()) {
       when (val body = state.body) {
@@ -75,9 +89,13 @@ fun InlineTranslationContent(
 }
 
 @Composable
-private fun TranslationPicker(state: InlineTranslationState, onManageTranslations: () -> Unit) {
+private fun TranslationPicker(
+  state: InlineTranslationState,
+  onManageTranslations: () -> Unit,
+  modifier: Modifier
+) {
   val expanded = remember { mutableStateOf(false) }
-  Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp)) {
+  Box(modifier) {
     TextButton(onClick = { expanded.value = true }, modifier = Modifier.fillMaxWidth()) {
       Text(stringResource(R.string.translations), modifier = Modifier.weight(1f))
       Icon(QuranIcons.ExpandMore, contentDescription = null)

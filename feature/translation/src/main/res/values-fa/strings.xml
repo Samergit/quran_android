@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">جستجو در این ترجمه</string>
+  <string name="translation_search_previous">نتیجهٔ قبلی</string>
+  <string name="translation_search_next">نتیجهٔ بعدی</string>
+  <string name="translation_search_close">بستن جستجو</string>
+</resources>

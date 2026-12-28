@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">ค้นหาในคำแปลนี้</string>
+  <string name="translation_search_previous">ผลลัพธ์ก่อนหน้า</string>
+  <string name="translation_search_next">ผลลัพธ์ถัดไป</string>
+  <string name="translation_search_close">ปิดการค้นหา</string>
+</resources>

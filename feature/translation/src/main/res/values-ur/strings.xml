@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">اس ترجمے میں تلاش کریں</string>
+  <string name="translation_search_previous">پچھلا نتیجہ</string>
+  <string name="translation_search_next">اگلا نتیجہ</string>
+  <string name="translation_search_close">تلاش بند کریں</string>
+</resources>

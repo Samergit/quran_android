@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="translation_search_hint">Keresés ebben a fordításban</string>
+  <string name="translation_search_previous">Előző találat</string>
+  <string name="translation_search_next">Következő találat</string>
+  <string name="translation_search_close">Keresés bezárása</string>
+</resources>
